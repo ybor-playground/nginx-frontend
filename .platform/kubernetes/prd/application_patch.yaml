@@ -1,0 +1,31 @@
+# Production environment overrides
+#
+# Use this patch for production-specific configuration. Values here override base/.
+# Common production overrides:
+#   - Production logging levels (info/warn)
+#   - Production API endpoints
+#   - Higher resource limits and replicas
+#   - Autoscaling configuration
+#
+# Example:
+#   config:
+#     LOG_LEVEL: "info"
+#   deployment:
+#     resources:
+#       requests:
+#         cpu: "200m"
+#         memory: "512Mi"
+#       limits:
+#         cpu: "1000m"
+#         memory: "1Gi"
+#   autoscaling:
+#     enabled: true
+#     minReplicas: 2
+#     maxReplicas: 10
+
+apiVersion: meta.p6m.dev/v1alpha1
+kind: PlatformApplication
+metadata:
+  name: nginx-frontend
+spec:
+  config: {}

@@ -1,0 +1,25 @@
+# Dev environment overrides
+#
+# Use this patch for dev-specific configuration. Values here override base/.
+# Common dev overrides:
+#   - Debug/verbose logging levels
+#   - Dev-specific feature flags
+#   - Lower resource limits (save cost)
+#   - Dev API endpoints or credentials
+#
+# Example:
+#   config:
+#     LOG_LEVEL: "debug"
+#     FEATURE_NEW_CHECKOUT: "true"
+#   deployment:
+#     resources:
+#       requests:
+#         cpu: "50m"
+#         memory: "128Mi"
+
+apiVersion: meta.p6m.dev/v1alpha1
+kind: PlatformApplication
+metadata:
+  name: nginx-frontend
+spec:
+  config: {}

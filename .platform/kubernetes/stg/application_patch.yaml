@@ -1,0 +1,19 @@
+# Staging environment overrides
+#
+# Use this patch for staging-specific configuration. Values here override base/.
+# Staging typically mirrors production but may have:
+#   - Staging API endpoints
+#   - Test credentials or secrets
+#   - Slightly lower resource limits than prod
+#
+# Example:
+#   config:
+#     LOG_LEVEL: "info"
+#     API_URL: "https://api.staging.example.com"
+
+apiVersion: meta.p6m.dev/v1alpha1
+kind: PlatformApplication
+metadata:
+  name: nginx-frontend
+spec:
+  config: {}

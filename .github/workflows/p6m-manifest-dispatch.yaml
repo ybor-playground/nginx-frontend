@@ -1,0 +1,37 @@
+name: Dispatch Platform Application Manifest Updates
+
+on:
+  ### Since this repository does not build its own image we are using workflow_dispatch only for now
+  ### If you are building images in your repo however, follow the action's example of building and pushing the image,
+  ### before dispatching the manifest updates using the digest from the build step
+  ### https://github.com/p6m-actions/platform-application-manifest-dispatch/tree/main?tab=readme-ov-file#examples
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        default: 'dev'
+        options:
+          - dev
+          - stg
+          - prd
+
+jobs:
+  dispatch-updates:
+    runs-on: ubuntu-latest
+    steps:
+      # - name: Checkout
+      #   uses: actions/checkout@v4
+
+      - name: Dispatch Manifest Updates
+        uses: p6m-actions/platform-application-manifest-dispatch@v1
+        with:
+          repository: ${{ github.repository }}
+          image-name: nginx
+          environment: ${{ github.event.inputs.environment || 'dev' }}
+          digest: 'app-repo-maintained'
+          update-manifest-token: ${{ secrets.UPDATE_MANIFEST_TOKEN }}
+          platform-dispatch-url: ${{ vars.PLATFORM_DISPATCH_URL }}
+          directory-name: nginx-frontend
+          registry: 'other'

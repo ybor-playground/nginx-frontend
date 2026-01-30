@@ -1,0 +1,119 @@
+# PlatformApplication defines a deployable application on the platform.
+# This manifest is intentionally minimal - add sections as needed.
+#
+# Full CRD reference: platformapplications.meta.p6m.dev
+# Common customizations are shown in comments below.
+
+apiVersion: meta.p6m.dev/v1alpha1
+kind: PlatformApplication
+metadata:
+  name: nginx-frontend
+  labels:
+    ybor.ai/app: nginx-frontend
+spec:
+  # ============================================================================
+  # config: Environment variables injected into the pod
+  # ============================================================================
+  # Example:
+  #   config:
+  #     LOG_LEVEL: "info"
+  #     DATABASE_URL: "$(crdb_mydb_jdbc_connection_string)"  # Reference a resource
+  config: {}
+
+  # ============================================================================
+  # secrets: Cloud secrets synced as K8s secrets and mounted as env vars
+  # ============================================================================
+  # The secret must exist in the cloud secret store. Keys become env var names.
+  # Example:
+  #   secrets:
+  #     - name: my-app-secrets        # Secret name in cloud provider
+  #       admins:                     # Optional: users who can manage this secret
+  #         - admin@example.com
+  # secrets: []
+
+  # ============================================================================
+  # resources: Grant access to existing cloud resources (does NOT create them)
+  # ============================================================================
+  # Each resource type (crdb, s3, etc.) maps to a list of named resources.
+  # The deployment gets IAM policies/credentials to access these resources.
+  # Example:
+  #   resources:
+  #     crdb:                         # CockroachDB databases
+  #       - name: my-database
+  #     s3:                           # S3 buckets
+  #       - name: my-bucket
+  #         accesses: [read, write]   # Available accesses vary by resource type
+  resources: {}
+
+  # ============================================================================
+  # deployment: Container and pod configuration
+  # ============================================================================
+  deployment:
+    # Container image (tag is typically overridden by CI/CD)
+    image: nginx:latest
+
+    # Ports exposed by the container
+    # Protocols: TCP, UDP, HTTP, HTTPS
+    ports:
+      - protocol: HTTP
+        port: 80
+
+    # Readiness probe - K8s uses this to determine when pod can receive traffic
+    readinessProbe:
+      port: 80
+      path: /
+
+    # Resource requests/limits (recommended for production)
+    # Example:
+    #   resources:
+    #     requests:
+    #       cpu: "100m"
+    #       memory: "256Mi"
+    #     limits:
+    #       cpu: "500m"
+    #       memory: "512Mi"
+    #       gpu: "1"                  # For GPU workloads
+    # resources: {}
+
+  # ============================================================================
+  # autoscaling: Horizontal Pod Autoscaler + KEDA triggers
+  # ============================================================================
+  # Example:
+  #   autoscaling:
+  #     enabled: true
+  #     minReplicas: 2
+  #     maxReplicas: 10
+  #     triggers:                     # KEDA triggers (optional)
+  #       - type: cron
+  #         metadata:
+  #           timezone: America/New_York
+  #           start: "0 8 * * *"
+  #           end: "0 18 * * *"
+  #           desiredReplicas: "5"
+  # autoscaling: {}
+
+  # ============================================================================
+  # networking: Ingress and service mesh policies
+  # ============================================================================
+  # Use inbound/outbound to control which services can communicate.
+  #
+  # Example:
+  #   networking:
+  #     ingress:                      # Expose to internet
+  #       enabled: true
+  #       hostnames:
+  #         - my-app.example.com
+  #       authentication: Required    # or Anonymous
+  #     inbound:                      # Services allowed to call this app
+  #       services:
+  #         - name: frontend
+  #           namespace: my-namespace # Optional, defaults to same namespace
+  #           port: 8080              # Optional, defaults to all ports
+  #     outbound:                     # Services this app can call
+  #       services:
+  #         - name: backend-api
+  #       external:                   # External endpoints
+  #         - host: api.example.com
+  #           port: 443
+  #           protocol: HTTPS         # HTTP, HTTPS, GRPC, HTTP2, MONGO, TCP, TLS
+  # networking: {}
