@@ -52,6 +52,9 @@ spec:
     # Container image (tag is typically overridden by CI/CD)
     image: nginx:latest
 
+    # Allow nginx to write to /var/cache/nginx and /var/run
+    readOnlyRootFilesystem: false
+
     # Ports exposed by the container
     # Protocols: TCP, UDP, HTTP, HTTPS
     ports:
